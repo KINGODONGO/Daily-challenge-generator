@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Daily Challenge Generator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&display=swap');
+
+        * {margin:0;padding:0;box-sizing:border-box;}
+        body{
+            font-family:'Fredoka One',cursive;
+            background:linear-gradient(135deg,#ff9a9e 0%,#fad0c4 99%,#fad0c4 100%);
+            min-height:100vh;display:flex;justify-content:center;align-items:center;
+            padding:20px;overflow:hidden;position:relative;
+        }
+        .container{
+            background:white;border-radius:30px;padding:30px;max-width:500px;width:100%;
+            text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.1);position:relative;z-index:10;
+        }
+        h1{font-size:2.5rem;background:linear-gradient(to right,#ff6b6b,#feca57,#48dbfb,#ff9ff3);
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px;}
+        .emoji-title{font-size:3rem;margin-bottom:10px;}
+        .challenge-box{
+            background:linear-gradient(45deg,#a29bfe,#6c5ce7);color:white;padding:25px;
+            border-radius:20px;margin:25px 0;min-height:120px;display:flex;flex-direction:column;
+            justify-content:center;font-size:1.3rem;box-shadow:0 10px 20px rgba(108,92,231,.3);
+            transition:transform .3s ease;
+        }
+        .challenge-box:hover{transform:translateY(-5px);}
+        .category{font-size:1.1rem;opacity:.9;margin-bottom:8px;font-weight:bold;}
+        .challenge-text{font-size:1.4rem;line-height:1.4;}
+        .btn{
+            background:linear-gradient(45deg,#ff9ff3,#feca57);color:white;border:none;
+            padding:15px 30px;font-size:1.2rem;border-radius:50px;cursor:pointer;margin:10px;
+            font-family:'Fredoka One',cursive;box-shadow:0 8px 15px rgba(0,0,0,.2);
+            transition:all .3s ease;display:inline-flex;align-items:center;gap:10px;
+        }
+        .btn:hover{transform:translateY(-3px);box-shadow:0 12px 20px rgba(0,0,0,.3);}
+        .btn:active{transform:translateY(0);}
+        .btn-share{background:linear-gradient(45deg,#1dd1a1,#10ac84);}
+        .btn-generate{background:linear-gradient(45deg,#ff6b6b,#feca57);}
+        canvas{position:absolute;top:0;left:0;pointer-events:none;z-index:5;}
+        .footer{margin-top:20px;font-size:.9rem;color:#666;}
+        @media(max-width:480px){
+            h1{font-size:2rem;}.emoji-title{font-size:2.5rem;}
+            .challenge-text{font-size:1.2rem;}.btn{padding:12px 20px;font-size:1rem;}
+        }
+    </style>
+</head>
+<body>
+    <canvas id="confetti"></canvas>
+
+    <div class="container">
+        <div class="emoji-title">Target Sparkles</div>
+        <h1>Daily Challenge Generator</h1>
+        <p>Get ready for fun, fitness, laughs, or learning! Rocket</p>
+
+        <div class="challenge-box" id="challengeBox">
+            <div class="category" id="category">Click to start!</div>
+            <div class="challenge-text" id="challenge">Press the button below to generate your daily challenge! Dice</div>
+        </div>
+
+        <button class="btn btn-generate" id="generateBtn">
+            Dice Generate Challenge
+        </button>
+
+        <button class="btn btn-share" id="shareBtn" style="display:none;">
+            Envelope Share Challenge
+        </button>
+
+        <div class="footer">Made with Heart & JavaScript • No libraries!</div>
+    </div>
+
+    <!-- ==== YOUR AD SCRIPTS BELOW ==== -->
+    <script>
+        (function(s){
+            s.dataset.zone='10197578';
+            s.src='https://groleegni.net/vignette.min.js';
+        })([document.documentElement,document.body].filter(Boolean).pop().appendChild(document.createElement('script')));
+    </script>
+
+    <script type="text/javascript">
+        atOptions = {
+            'key' : '38f4c61ed6fa87d652c075acb3aa9065',
+            'format' : 'iframe',
+            'height' : 90,
+            'width' : 728,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/38f4c61ed6fa87d652c075acb3aa9065/invoke.js"></script>
+    <!-- ==== END OF AD SCRIPTS ==== -->
+
+    <script>
+        // ---------- CHALLENGE DATA ----------
+        const challenges = {
+            fitness: [
+                {text:"Do 20 jumping jacks right now! Runner",emoji:"Muscle"},
+                {text:"Hold a plank for 45 seconds! Wood",emoji:"Timer"},
+                {text:"Run in place for 1 minute! Runner",emoji:"Zap"},
+                {text:"Do 15 push‑ups (or knee push‑ups)! Boom",emoji:"Fire"},
+                {text:"Stretch for 5 minutes like a cat! Cat",emoji:"Yoga"},
+                {text:"Dance wildly to your favorite song! Dancer",emoji:"Music"},
+                {text:"Walk 100 steps around your room! Walker",emoji:"Footprints"},
+                {text:"Balance on one foot for 30 seconds each! Balance",emoji:"Flamingo"}
+            ],
+            social: [
+                {text:"Text a friend you haven't spoken to in a while! Phone",emoji:"Wave"},
+                {text:"Compliment 3 people today! Star",emoji:"Smiling Face"},
+                {text:"Call a family member just to say hi! Telephone",emoji:"Heart"},
+                {text:"Smile at 5 strangers today! Grinning Face",emoji:"Globe"},
+                {text:"Help someone with a small task! Handshake",emoji:"Hand"},
+                {text:"Send a funny meme to a friend! Laughing",emoji:"Camera"},
+                {text:"Say 'Good morning!' to everyone you see! Sun",emoji:"Wave"},
+                {text:"Ask someone how their day is going! Speaking Head",emoji:"Speech Bubble"}
+            ],
+            knowledge: [
+                {text:"Learn 5 words in a new language! Globe",emoji:"Brain"},
+                {text:"Read one Wikipedia article on a random topic! Book",emoji:"Magnifying Glass"},
+                {text:"Watch a 5‑minute TED Talk! Microphone",emoji:"Light Bulb"},
+                {text:"Solve a riddle or brain teaser! Puzzle",emoji:"Question"},
+                {text:"Learn a fun fact about space! Milky Way",emoji:"Rocket"},
+                {text:"Memorize a short poem! Scroll",emoji:"Writing Hand"},
+                {text:"Research something you've always wondered about! Magnifying Glass",emoji:"Thinking Face"},
+                {text:"Teach someone something you know! Teacher",emoji:"Graduation Cap"}
+            ],
+            funny: [
+                {text:"Speak in rhymes for the next 10 minutes! Speaking Head",emoji:"Microphone"},
+                {text:"Do your best impression of a robot! Robot",emoji:"Speaker"},
+                {text:"Narrate your next action like a movie trailer! Clapper Board",emoji:"Studio Microphone"},
+                {text:"Wear socks on your hands for 5 minutes! Socks",emoji:"Crazy Face"},
+                {text:"Sing everything you say for the next song! Musical Notes",emoji:"Mask"},
+                {text:"Pretend you're a superhero for 2 minutes! Superhero",emoji:"Boom"},
+                {text:"Talk with a pirate accent until you laugh! Pirate Flag",emoji:"Skull"},
+                {text:"Make up a silly dance move and name it! Dancer",emoji:"Dancer"}
+            ]
+        };
+        const categories = Object.keys(challenges);
+        const categoryEmojis = {fitness:"Muscle",social:"People",knowledge:"Brain",funny:"Laughing"};
+
+        const challengeBox = document.getElementById('challengeBox');
+        const categoryEl   = document.getElementById('category');
+        const challengeEl  = document.getElementById('challenge');
+        const generateBtn  = document.getElementById('generateBtn');
+        const shareBtn     = document.getElementById('shareBtn');
+
+        let currentChallenge = "";
+
+        // ---------- CONFETTI ----------
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        let confettiParticles = [];
+
+        class ConfettiParticle{
+            constructor(){
+                this.x=Math.random()*canvas.width;
+                this.y=Math.random()*canvas.height-canvas.height;
+                this.size=Math.random()*8+4;
+                this.speedX=Math.random()*6-3;
+                this.speedY=Math.random()*8+5;
+                this.color=['#ff6b6b','#feca57','#48dbfb','#ff9ff3','#1dd1a1'][Math.floor(Math.random()*5)];
+                this.rotation=Math.random()*360;
+                this.rotationSpeed=Math.random()*10-5;
+            }
+            update(){
+                this.x+=this.speedX; this.y+=this.speedY; this.rotation+=this.rotationSpeed;
+                this.speedY+=0.1;
+                if(this.y>canvas.height){
+                    this.y=-20; this.x=Math.random()*canvas.width;
+                    this.speedX=Math.random()*6-3; this.speedY=Math.random()*8+5;
+                }
+            }
+            draw(){
+                ctx.save(); ctx.translate(this.x,this.y); ctx.rotate(this.rotation*Math.PI/180);
+                ctx.fillStyle=this.color; ctx.fillRect(-this.size/2,-this.size/2,this.size,this.size);
+                ctx.restore();
+            }
+        }
+
+        function initConfetti(){
+            confettiParticles=[]; for(let i=0;i<150;i++) confettiParticles.push(new ConfettiParticle());
+        }
+        function animateConfetti(){
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            confettiParticles.forEach(p=>{p.update();p.draw();});
+            requestAnimationFrame(animateConfetti);
+        }
+
+        // ---------- GENERATE ----------
+        function generateChallenge(){
+            const catKey = categories[Math.floor(Math.random()*categories.length)];
+            const list   = challenges[catKey];
+            const obj    = list[Math.floor(Math.random()*list.length)];
+            const catName= catKey.charAt(0).toUpperCase()+catKey.slice(1);
+
+            categoryEl.innerHTML = `${categoryEmojis[catKey]} ${catName} Challenge`;
+            challengeEl.textContent = obj.text;
+
+            currentChallenge = `${obj.emoji} *${catName} Challenge*\n${obj.text}\n\nParty Popper Generated by Daily Challenge Generator!`;
+            shareBtn.style.display='inline-flex';
+
+            initConfetti();
+            setTimeout(()=>{confettiParticles=[];},3000);
+        }
+
+        // ---------- SHARE ----------
+        function shareChallenge(){
+            if(navigator.share){
+                navigator.share({title:'My Daily Challenge! Target',text:currentChallenge})
+                    .catch(()=>{});
+            }else{
+                navigator.clipboard.writeText(currentChallenge).then(()=>{
+                    alert('Checkmark Challenge copied to clipboard!\n\n'+currentChallenge);
+                }).catch(()=>{prompt('Copy this challenge:',currentChallenge);});
+            }
+        }
+
+        generateBtn.addEventListener('click',generateChallenge);
+        shareBtn.addEventListener('click',shareChallenge);
+
+        window.addEventListener('resize',()=>{
+            canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+        });
+
+        animateConfetti();
+    </script>
+</body>
+</html>
